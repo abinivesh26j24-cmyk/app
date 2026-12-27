@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f70baa] - 2026-12-27 22:36:00 IST
+
+- **Progression**: `3babf94` --> `880131d` --> `8f70baa`
+- **Old Commit Hash**: `3babf94`
+- **New Commit Hash**: `8f70baa`
+- **Timestamp (IST)**: `2026-12-27 22:36:00 IST`
+- **Commit Message**: `feat(ui): add Help & Support screen with FAQs and contact support`
+
+### Progression Summary
+Added Help & Support screen with searchable, categorized FAQs and an interactive support section.
+Built `HelpSupportScreen` with expandable FAQ cards (`Privacy`, `Account`, `Quizzes`, `App`), live keyword filtering, and a contact support modal sheet.
+Added direct actions for sending a message, reporting a privacy issue, and viewing `support@traceva.app`.
+Wired `Help & Support` into `UserProfileScreen`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-27__21-00-00.log` and current session input record prompt 24 requesting FAQs and a Help & Support section for Traceva.
+
+---
+
 ## [3babf94] - 2026-12-27 22:34:00 IST
 
 - **Progression**: `be88b8f` --> `3f77bcb` --> `3babf94`
