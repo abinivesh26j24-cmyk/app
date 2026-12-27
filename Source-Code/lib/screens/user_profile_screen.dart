@@ -5,6 +5,7 @@ import '../data/saved_articles_store.dart';
 import '../data/user_settings_store.dart';
 import '../theme/traceva_theme.dart';
 import '../widgets/traceva_footprint_logo.dart';
+import 'help_support_screen.dart';
 import 'progress_tracking_screen.dart';
 import 'saved_articles_screen.dart';
 
@@ -559,6 +560,74 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   value: _settings.appLock,
                   isDark: isDark,
                   onChanged: _settings.setAppLock,
+                ),
+
+                const SizedBox(height: 10),
+
+                // Help & Support link
+                InkWell(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const HelpSupportScreen(),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      color: isDark
+                          ? Colors.white.withOpacity(0.06)
+                          : Colors.white.withOpacity(0.92),
+                      border: Border.all(
+                        color: isDark
+                            ? TracevaColors.softLavender.withOpacity(0.14)
+                            : TracevaColors.accentViolet.withOpacity(0.14),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.help_outline_rounded,
+                          size: 20,
+                          color: accentColor,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Help & Support',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: inkColor,
+                                ),
+                              ),
+                              Text(
+                                'Browse FAQs or contact the Traceva team.',
+                                style: TextStyle(
+                                  fontSize: 11.8,
+                                  color: mutedInk,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: mutedInk,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
 
                 const SizedBox(height: 20),
