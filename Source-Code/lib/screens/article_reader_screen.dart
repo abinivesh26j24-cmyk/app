@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/learning_articles.dart';
+import '../data/saved_articles_store.dart';
 import '../theme/traceva_theme.dart';
 
 /// Distraction-free article reader with live reading progress bar,
@@ -23,9 +24,9 @@ class ArticleReaderScreen extends StatefulWidget {
 
 class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
   final ScrollController _scrollController = ScrollController();
+  final SavedArticlesStore _savedStore = SavedArticlesStore.instance;
   double _readProgress = 0.0;
   double _fontScale = 1.0;
-  bool _bookmarked = false;
   late bool _isRead;
 
   @override
@@ -33,13 +34,19 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
     super.initState();
     _isRead = widget.isRead;
     _scrollController.addListener(_updateProgress);
+    _savedStore.addListener(_onSavedChanged);
   }
 
   @override
   void dispose() {
+    _savedStore.removeListener(_onSavedChanged);
     _scrollController.removeListener(_updateProgress);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _onSavedChanged() {
+    if (mounted) setState(() {});
   }
 
   void _updateProgress() {
@@ -150,16 +157,39 @@ class _ArticleReaderScreenState extends State<ArticleReaderScreen> {
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
-                      onPressed: () =>
-                          setState(() => _bookmarked = !_bookmarked),
-                      icon: Icon(
-                        _bookmarked
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        color: _bookmarked ? accentColor : mutedInk,
-                      ),
+                    Builder(
+                      builder: (context) {
+                        final isBookmarked =
+                            _savedStore.isSaved(widget.article.id);
+                        return IconButton(
+                          tooltip: isBookmarked ? 'Remove bookmark' : 'Bookmark',
+                          onPressed: () {
+                            final added =
+                                _savedStore.toggleSave(widget.article.id);
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    added
+                                        ? 'Saved "${widget.article.title}"'
+                                        : 'Removed "${widget.article.title}" from saved',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                ),
+                              );
+                          },
+                          icon: Icon(
+                            isBookmarked
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            color: isBookmarked ? accentColor : mutedInk,
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
