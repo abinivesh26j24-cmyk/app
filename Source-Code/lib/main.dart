@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'data/user_settings_store.dart';
 import 'screens/home_dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_data_collection_screen.dart';
@@ -21,8 +22,31 @@ void main() {
   runApp(const TracevaApp());
 }
 
-class TracevaApp extends StatelessWidget {
+class TracevaApp extends StatefulWidget {
   const TracevaApp({super.key});
+
+  @override
+  State<TracevaApp> createState() => _TracevaAppState();
+}
+
+class _TracevaAppState extends State<TracevaApp> {
+  final UserSettingsStore _settings = UserSettingsStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_onSettingsChanged);
+  }
+
+  @override
+  void dispose() {
+    _settings.removeListener(_onSettingsChanged);
+    super.dispose();
+  }
+
+  void _onSettingsChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +55,7 @@ class TracevaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: TracevaTheme.light,
       darkTheme: TracevaTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: _settings.themeMode,
       home: const _SplashEntry(),
     );
   }
@@ -128,7 +152,22 @@ class _Onboarding1Entry extends StatelessWidget {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 400),
-        pageBuilder: (_, __, ___) => const _HomePlaceholderScreen(),
+        pageBuilder: (_, __, ___) => HomeDashboardScreen(
+          userName: UserSettingsStore.instance.displayName,
+          onSignOut: () => _openHomeToLogin(context),
+        ),
+        transitionsBuilder: (_, animation, __, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
+  }
+
+  void _openHomeToLogin(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 360),
+        pageBuilder: (_, __, ___) => const _LoginEntry(),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -214,7 +253,10 @@ class _RegistrationEntry extends StatelessWidget {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 420),
-        pageBuilder: (_, __, ___) => HomeDashboardScreen(userName: userName),
+        pageBuilder: (_, __, ___) => HomeDashboardScreen(
+          userName: userName,
+          onSignOut: () => _openLogin(context),
+        ),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -228,6 +270,10 @@ class _RegistrationEntry extends StatelessWidget {
       onBack: () => _openOnboarding2(context),
       onSignIn: () => _openLogin(context),
       onRegistered: ({required String name, required String email}) {
+        UserSettingsStore.instance.updateProfile(
+          displayName: name,
+          email: email,
+        );
         _openHome(context, userName: name);
       },
     );
@@ -265,7 +311,22 @@ class _LoginEntry extends StatelessWidget {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 420),
-        pageBuilder: (_, __, ___) => HomeDashboardScreen(userName: userName),
+        pageBuilder: (_, __, ___) => HomeDashboardScreen(
+          userName: userName,
+          onSignOut: () => _openLoginAgain(context),
+        ),
+        transitionsBuilder: (_, animation, __, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
+  }
+
+  void _openLoginAgain(BuildContext context) {
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 360),
+        pageBuilder: (_, __, ___) => const _LoginEntry(),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -279,7 +340,12 @@ class _LoginEntry extends StatelessWidget {
       onBack: () => _openWelcome(context),
       onCreateAccount: () => _openRegistration(context),
       onLoggedIn: ({required String email, required bool rememberMe}) {
-        _openHome(context, userName: email.split('@').first);
+        final name = email.split('@').first;
+        UserSettingsStore.instance.updateProfile(
+          displayName: name,
+          email: email,
+        );
+        _openHome(context, userName: name);
       },
     );
   }

@@ -12,6 +12,7 @@ import 'privacy_quiz_screen.dart';
 import 'progress_tracking_screen.dart';
 import 'search_screen.dart';
 import 'security_tips_screen.dart';
+import 'user_profile_screen.dart';
 
 /// Home dashboard with live search, quick actions, learning progress summary,
 /// filterable learning topics, and Material 3 bottom navigation.
@@ -607,7 +608,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
               ),
             );
           } else if (index == 3) {
-            _openProgressTracking();
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => UserProfileScreen(onSignOut: widget.onSignOut),
+              ),
+            );
           }
         },
         backgroundColor: isDark ? TracevaColors.darkBgMid : Colors.white,
