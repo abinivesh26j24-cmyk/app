@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3babf94] - 2026-12-27 22:34:00 IST
+
+- **Progression**: `be88b8f` --> `3f77bcb` --> `3babf94`
+- **Old Commit Hash**: `be88b8f`
+- **New Commit Hash**: `3babf94`
+- **Timestamp (IST)**: `2026-12-27 22:34:00 IST`
+- **Commit Message**: `feat(ui): add User Profile screen with progress and settings`
+
+### Progression Summary
+Added User Profile with live progress summary and interactive app settings.
+Created `UserSettingsStore` to manage display name, email, live `ThemeMode` switching, privacy alerts, weekly digest, and app lock.
+Built `UserProfileScreen` with editable identity card, 2x2 progress grid (lessons, quizzes, checklist, saved articles), settings switches, and sign-out.
+Wired `TracevaApp` in `main.dart` and `HomeDashboardScreen` Profile tab to `UserProfileScreen` and `UserSettingsStore`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-27__21-00-00.log` and current session input record prompt 23 requesting a user profile with progress and settings and pushing all changes to `https://github.com/abinivesh26j24-cmyk/app`.
+
+---
+
 ## [be88b8f] - 2026-12-27 22:31:00 IST
 
 - **Progression**: `b165b38` --> `091255c` --> `be88b8f`
