@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/progress_tracker_store.dart';
 import '../theme/traceva_theme.dart';
 import '../widgets/traceva_footprint_logo.dart';
 import 'digital_footprint_screen.dart';
@@ -8,6 +9,7 @@ import 'footprint_checklist_screen.dart';
 import 'learning_articles_screen.dart';
 import 'privacy_guide_screen.dart';
 import 'privacy_quiz_screen.dart';
+import 'progress_tracking_screen.dart';
 import 'search_screen.dart';
 import 'security_tips_screen.dart';
 
@@ -89,16 +91,29 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     ),
   ];
 
+  final _progressStore = ProgressTrackerStore.instance;
+
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() => setState(() {}));
+    _progressStore.addListener(_onProgressChanged);
   }
 
   @override
   void dispose() {
+    _progressStore.removeListener(_onProgressChanged);
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onProgressChanged() {
+    if (!mounted) return;
+    setState(() {
+      for (final topic in _topics) {
+        topic.completed = _progressStore.isLessonCompleted(topic.id);
+      }
+    });
   }
 
   List<_LearningTopic> get _filteredTopics {
@@ -120,12 +135,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DigitalFootprintScreen(
-          onComplete: () {
-            final idx = _topics.indexWhere((t) => t.id == 'footprints');
-            if (idx != -1) {
-              setState(() => _topics[idx].completed = true);
-            }
-          },
+          onComplete: () => _progressStore.setLessonCompleted('footprints', true),
         ),
       ),
     );
@@ -135,12 +145,7 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => DigitalRightsScreen(
-          onComplete: () {
-            final idx = _topics.indexWhere((t) => t.id == 'rights');
-            if (idx != -1) {
-              setState(() => _topics[idx].completed = true);
-            }
-          },
+          onComplete: () => _progressStore.setLessonCompleted('rights', true),
         ),
       ),
     );
@@ -150,12 +155,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PrivacyGuideScreen(
-          onComplete: () {
-            final idx = _topics.indexWhere((t) => t.id == 'permissions');
-            if (idx != -1) {
-              setState(() => _topics[idx].completed = true);
-            }
-          },
+          onComplete: () =>
+              _progressStore.setLessonCompleted('permissions', true),
         ),
       ),
     );
@@ -165,13 +166,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SecurityTipsScreen(
-          onComplete: () {
-            final idx = _topics.indexWhere((t) => t.id == 'passwords');
-            if (idx != -1) {
-              setState(() => _topics[idx].completed = true);
-            }
-          },
+          onComplete: () => _progressStore.setLessonCompleted('passwords', true),
         ),
+      ),
+    );
+  }
+
+  void _openProgressTracking() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProgressTrackingScreen(),
       ),
     );
   }
@@ -357,11 +361,14 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
                     const SizedBox(height: 18),
 
-                    // Learning progress hero banner
-                    _ProgressBanner(
-                      completed: _completedCount,
-                      total: _topics.length,
-                      progress: progress,
+                    // Learning progress hero banner (tap for full Progress Tracking)
+                    GestureDetector(
+                      onTap: _openProgressTracking,
+                      child: _ProgressBanner(
+                        completed: _completedCount,
+                        total: _topics.length,
+                        progress: progress,
+                      ),
                     ),
 
                     const SizedBox(height: 22),
@@ -570,11 +577,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                                 _openSecurityTips();
                                 return;
                               }
-                              setState(() {
-                                topic.completed = !topic.completed;
-                              });
+                              _progressStore.toggleLesson(topic.id);
                               _showFeedback(
-                                topic.completed
+                                _progressStore.isLessonCompleted(topic.id)
                                     ? 'Marked "${topic.title}" complete.'
                                     : 'Marked "${topic.title}" to review.',
                               );
@@ -601,8 +606,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 builder: (_) => const FootprintChecklistScreen(),
               ),
             );
-          } else if (index == 3 && widget.onSignOut != null) {
-            _showFeedback('Profile view ready soon.');
+          } else if (index == 3) {
+            _openProgressTracking();
           }
         },
         backgroundColor: isDark ? TracevaColors.darkBgMid : Colors.white,

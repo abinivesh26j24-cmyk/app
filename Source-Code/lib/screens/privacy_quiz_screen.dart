@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/progress_tracker_store.dart';
 import '../theme/traceva_theme.dart';
 import 'quiz_results_screen.dart';
 
@@ -120,6 +121,10 @@ class _PrivacyQuizScreenState extends State<PrivacyQuizScreen> {
         _selectedOption = null;
       });
     } else {
+      ProgressTrackerStore.instance.recordQuizAttempt(
+        score: _score,
+        total: _questions.length,
+      );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => QuizResultsScreen(
